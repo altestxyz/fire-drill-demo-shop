@@ -22,7 +22,9 @@ export const server = createServer(async (req, res) => {
     const m = req.method === 'POST' && req.url?.match(/^\/orders\/([\w-]+)\/refunds$/);
     if (m) {
       const { amount } = await body(req);
-      return send(200, refund(m[1], amount));
+      const order = refund(m[1], amount);
+      console.log(JSON.stringify({ level: 'info', msg: 'refund', orderId: m[1], amount }));
+      return send(200, order);
     }
     send(404, { error: 'Not found' });
   } catch (e) {
