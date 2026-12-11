@@ -1,6 +1,6 @@
 {
   "name": "fire-drill-demo-shop",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "A small sample checkout service watched by Release Fire Drill.",
   "type": "module",
   "license": "MIT",
