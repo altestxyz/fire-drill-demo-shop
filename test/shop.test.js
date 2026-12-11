@@ -1,6 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkout, quote, _reset } from '../src/shop.js';
+import { checkout, quote, refund, _reset } from '../src/shop.js';
 
 const env = {};
 beforeEach(() => _reset());
@@ -20,3 +20,14 @@ test('the BAD_CONFIG drill fault breaks checkout', () => {
   assert.throws(() => quote([{ sku: 'mug', qty: 1 }], { FAULT: 'BAD_CONFIG' }), /Tax could not be calculated/);
 });
 
+
+test('refunds part of an order, then the rest', () => {
+  const o = checkout([{ sku: 'tee', qty: 1 }], env);
+  assert.equal(refund(o.id, 1000, env).refunded, 1000);
+  assert.equal(refund(o.id, o.total - 1000, env).refunded, o.total);
+});
+
+test('the REFUNDS_ERRORS drill fault breaks refunds', () => {
+  const o = checkout([{ sku: 'mug', qty: 1 }], env);
+  assert.throws(() => refund(o.id, 100, { FAULT: 'REFUNDS_ERRORS' }), /ledger unavailable/);
+});

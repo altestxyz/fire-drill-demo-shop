@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { checkout } from './shop.js';
+import { checkout, refund } from './shop.js';
 import { activeFault } from './faults.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,6 +18,11 @@ export const server = createServer(async (req, res) => {
       if (activeFault() === 'SLOW_CHECKOUT') await sleep(4000);
       const { items } = await body(req);
       return send(200, checkout(items));
+    }
+    const m = req.method === 'POST' && req.url?.match(/^\/orders\/([\w-]+)\/refunds$/);
+    if (m) {
+      const { amount } = await body(req);
+      return send(200, refund(m[1], amount));
     }
     send(404, { error: 'Not found' });
   } catch (e) {

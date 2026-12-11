@@ -31,4 +31,14 @@ export function checkout(items, env) {
   return orders.get(id);
 }
 
+/** New in 4.2: partial and full refunds. */
+export function refund(orderId, amount, env) {
+  if (activeFault(env) === 'REFUNDS_ERRORS') throw new Error('Refund ledger unavailable');
+  const order = orders.get(orderId);
+  if (!order) throw new Error(`No such order: ${orderId}`);
+  if (!Number.isInteger(amount) || amount <= 0) throw new Error('Refund must be a positive whole number of cents');
+  order.refunded += amount;
+  return order;
+}
+
 export function _reset() { orders.clear(); }
