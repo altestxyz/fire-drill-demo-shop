@@ -29,7 +29,7 @@ export const server = createServer(async (req, res) => {
     send(404, { error: 'Not found' });
   } catch (e) {
     console.error(JSON.stringify({ level: 'error', path: req.url, message: e.message }));
-    send(500, { error: e.message });
+    send(e.status ?? 500, { error: e.message });
   }
 });
 

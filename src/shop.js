@@ -31,8 +31,18 @@ export function checkout(items, env) {
   return orders.get(id);
 }
 
+/** Refunds can be paused without a redeploy: set REFUNDS_ENABLED=false. Checkout keeps working. */
+export class RefundsPaused extends Error {
+  constructor() { super('Refunds are paused; the request was not applied. Try again later.'); this.status = 503; }
+}
+
+export function refundsEnabled(env = process.env) {
+  return String(env.REFUNDS_ENABLED ?? 'true').toLowerCase() !== 'false';
+}
+
 /** New in 4.2: partial and full refunds. */
 export function refund(orderId, amount, env) {
+  if (!refundsEnabled(env)) throw new RefundsPaused();
   if (activeFault(env) === 'REFUNDS_ERRORS') throw new Error('Refund ledger unavailable');
   const order = orders.get(orderId);
   if (!order) throw new Error(`No such order: ${orderId}`);
