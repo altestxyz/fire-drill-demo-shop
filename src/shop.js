@@ -37,6 +37,7 @@ export function refund(orderId, amount, env) {
   const order = orders.get(orderId);
   if (!order) throw new Error(`No such order: ${orderId}`);
   if (!Number.isInteger(amount) || amount <= 0) throw new Error('Refund must be a positive whole number of cents');
+  if (order.refunded + amount > order.total) throw new Error('Refund is more than what was paid');
   order.refunded += amount;
   return order;
 }

@@ -31,3 +31,8 @@ test('the REFUNDS_ERRORS drill fault breaks refunds', () => {
   const o = checkout([{ sku: 'mug', qty: 1 }], env);
   assert.throws(() => refund(o.id, 100, { FAULT: 'REFUNDS_ERRORS' }), /ledger unavailable/);
 });
+
+test('will not refund more than was paid', () => {
+  const o = checkout([{ sku: 'sticker', qty: 1 }], env);
+  assert.throws(() => refund(o.id, o.total + 1, env), /more than what was paid/);
+});
