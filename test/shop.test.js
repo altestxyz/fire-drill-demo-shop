@@ -36,3 +36,13 @@ test('will not refund more than was paid', () => {
   const o = checkout([{ sku: 'sticker', qty: 1 }], env);
   assert.throws(() => refund(o.id, o.total + 1, env), /more than what was paid/);
 });
+
+test('refunds can be paused with REFUNDS_ENABLED=false, and nothing is refunded while paused', () => {
+  const o = checkout([{ sku: 'tee', qty: 1 }], env);
+  assert.throws(() => refund(o.id, 100, { ...env, REFUNDS_ENABLED: 'false' }), (e) => e.status === 503 && /paused/.test(e.message));
+  assert.equal(refund(o.id, 100, env).refunded, 100);
+});
+
+test('pausing refunds does not affect checkout', () => {
+  assert.equal(checkout([{ sku: 'mug', qty: 1 }], { ...env, REFUNDS_ENABLED: 'false' }).total, 1296);
+});
