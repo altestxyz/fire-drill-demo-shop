@@ -1,0 +1,22 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { checkout, quote, _reset } from '../src/shop.js';
+
+const env = {};
+beforeEach(() => _reset());
+
+test('quotes a cart with tax', () => {
+  assert.deepEqual(quote([{ sku: 'mug', qty: 2 }], env), { subtotal: 2400, tax: 192, total: 2592 });
+});
+
+test('rejects an empty cart and unknown items', () => {
+  assert.throws(() => quote([], env), /empty/);
+  assert.throws(() => quote([{ sku: 'boat', qty: 1 }], env), /Unknown item/);
+});
+
+
+
+test('the BAD_CONFIG drill fault breaks checkout', () => {
+  assert.throws(() => quote([{ sku: 'mug', qty: 1 }], { FAULT: 'BAD_CONFIG' }), /Tax could not be calculated/);
+});
+

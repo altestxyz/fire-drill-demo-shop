@@ -1,0 +1,5 @@
+# Owners the Release Fire Drill checks for every changed area.
+/src/shop.js        @altestxyz
+/src/server.js      @altestxyz
+/migrations/        @altestxyz
+/runbooks/          @altestxyz
